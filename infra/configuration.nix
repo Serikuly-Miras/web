@@ -58,13 +58,19 @@ in
   services.caddy = {
     enable = true;
     virtualHosts."s-miras.com".extraConfig = ''
-      encode zstd gzip
-
       handle /api/* {
-        reverse_proxy 127.0.0.1:8000
+        # remote display pushes 2560x1600 pngs
+        request_body {
+          max_size 32MiB # = MAX_BYTES in back/main.py; fits even a 16-bit RGBA 2560x1600 png
+        }
+        # stream server-sent events immediately (no compression/buffering on /api)
+        reverse_proxy 127.0.0.1:8000 {
+          flush_interval -1
+        }
       }
 
       handle {
+        encode zstd gzip
         root * /var/www/s-miras/site
         try_files {path} {path}.html /index.html
         file_server
@@ -89,6 +95,9 @@ in
       after = [ "network.target" ];
       serviceConfig = {
         ExecStart = "${python}/bin/uvicorn main:app --app-dir ${src} --host 127.0.0.1 --port 8000";
+        # remote display token, created once by hand on the server (not in git):
+        #   sudo install -Dm400 /dev/stdin /var/lib/secrets/display-token
+        LoadCredential = "display-token:/var/lib/secrets/display-token";
         Restart = "on-failure";
         DynamicUser = true;
         NoNewPrivileges = true;
@@ -100,7 +109,7 @@ in
           "AF_INET6"
           "AF_UNIX"
         ];
-        MemoryMax = "200M";
+        MemoryMax = "300M"; # python + one frame in flight (<= 32MB, twice while swapping)
       };
     };
 

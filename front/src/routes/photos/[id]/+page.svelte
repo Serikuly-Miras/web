@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { details, megabytes } from '../../../lib/gallery.ts';
+	import { details, megabytes, reveal } from '../../../lib/gallery.ts';
 
 	let { data } = $props();
 	let photo = $derived(data.photo);
@@ -50,13 +50,29 @@
 
 <svelte:head>
 	<title>{photo.meta.title} | s-miras</title>
+	<!-- the photo starts hidden in the prerendered html; without js nothing would reveal it -->
+	<noscript
+		><style>
+			img.loading {
+				visibility: visible !important;
+			}
+		</style></noscript
+	>
 </svelte:head>
 
 <div class="viewer" class:zoomed>
 	<button onclick={() => (zoomed = !zoomed)} title={zoomed ? 'fit to screen' : 'actual size'}>
 		<picture class:hidden={loaded}>
 			<source type="image/avif" srcset={photo.large} />
-			<img src={photo.fallback} width={photo.width} height={photo.height} alt={photo.meta.title} />
+			<!-- hidden from the first paint: the rim would show before hydration otherwise -->
+			<img
+				class="loading"
+				{@attach reveal}
+				src={photo.fallback}
+				width={photo.width}
+				height={photo.height}
+				alt={photo.meta.title}
+			/>
 		</picture>
 		{#if src}
 			<img
@@ -108,11 +124,14 @@
 		cursor: zoom-in;
 	}
 
+	/* the white print rim, as in the gallery; part of the photo, not the theme */
 	img {
-		max-width: 100%;
-		max-height: 100%;
+		--rim: 0.75rem;
+		max-width: calc(100% - 2 * var(--rim));
+		max-height: calc(100% - 2 * var(--rim));
 		width: auto;
 		height: auto;
+		border: var(--rim) solid #fff;
 	}
 
 	:global(:root.light) img {
@@ -122,6 +141,11 @@
 
 	picture {
 		display: contents;
+	}
+
+	/* hidden rim and all until the photo arrives, so no empty white frame shows first */
+	img:global(.loading) {
+		visibility: hidden;
 	}
 
 	.hidden {
@@ -143,9 +167,11 @@
 		cursor: zoom-out;
 	}
 
+	/* actual size: just the pixels, no rim */
 	.zoomed img {
 		max-width: none;
 		max-height: none;
+		border: none;
 	}
 
 	.info {
