@@ -40,18 +40,14 @@
 </article>
 
 <style>
-	article {
-		--rim: 0.375rem;
-	}
-
 	.row {
 		display: flex;
 		gap: 0.5rem;
 	}
 
-	/* the rim sits in the basis, the rest grows by aspect ratio: crops in a row share one height */
+	/* each grows by aspect ratio: photos in a row share one height */
 	figure {
-		flex: var(--ratio) 1 calc(2 * var(--rim));
+		flex: var(--ratio) 1 0;
 		margin: 0 0 0.5rem;
 		min-width: 0;
 	}
@@ -59,19 +55,11 @@
 	/* alone in a row: fixed height; ones too wide for that shrink to the column */
 	figure:only-child {
 		flex: none;
-		width: min(100%, calc(24rem * var(--ratio) + 2 * var(--rim)));
+		width: min(100%, calc(24rem * var(--ratio)));
 	}
 
-	/* the white print rim, one width on every photo; part of the photo, not the theme */
 	a {
 		display: block;
-		padding: var(--rim);
-		background: #fff;
-	}
-
-	:global(:root.light) a {
-		outline: 1px solid var(--fg-muted);
-		outline-offset: -1px;
 	}
 
 	img {
@@ -80,13 +68,14 @@
 		height: auto;
 	}
 
-	img:global(.loading) {
-		visibility: hidden;
+	/* the white rim is in the image: on the light theme a hairline keeps it off the page */
+	:global(:root.light) img {
+		outline: 1px solid var(--fg-muted);
+		outline-offset: -1px;
 	}
 
-	/* no white box flashing in before the photo arrives */
-	a:has(img:global(.loading)) {
-		background: none;
+	img:global(.loading) {
+		visibility: hidden;
 	}
 
 	figcaption {

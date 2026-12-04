@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import exifr from 'exifr';
 import sharp, { type Metadata } from 'sharp';
@@ -7,96 +7,27 @@ const SRC = 'src/lib/gallery';
 const OUT = 'static/gallery';
 const MANIFEST = 'src/lib/generated/gallery.json';
 const WIDTHS = [2560, 3840];
+const RIM = 0.03;
+const rimOf = (width: number, height: number) => Math.round(RIM * Math.min(width, height));
 
-type Box = { type: string; body: number; end: number };
-
-function* boxes(buf: Buffer, start: number, end: number): Generator<Box> {
-	let pos = start;
-	while (pos + 8 <= end) {
-		let size = buf.readUInt32BE(pos);
-		let body = pos + 8;
-		if (size === 1) {
-			size = Number(buf.readBigUInt64BE(body));
-			body += 8;
-		} else if (size === 0) size = end - pos;
-		if (size < body - pos || pos + size > end) throw new Error('bad box');
-		yield { type: buf.toString('latin1', pos + 4, pos + 8), body, end: pos + size };
-		pos += size;
+async function framed(src: string) {
+	const { data, info } = await sharp(src)
+		.pipelineColourspace('rgb16')
+		.toColourspace('rgb16')
+		.raw({ depth: 'ushort' })
+		.toBuffer({ resolveWithObject: true });
+	const { width: w, height: h, channels } = info;
+	const rim = rimOf(w, h);
+	const width = w + 2 * rim;
+	const height = h + 2 * rim;
+	const pixels = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+	const canvas = new Uint16Array(width * height * channels).fill(0xffff);
+	for (let y = 0; y < h; y++) {
+		const row = pixels.subarray(y * w * channels, (y + 1) * w * channels);
+		canvas.set(row, ((y + rim) * width + rim) * channels);
 	}
-}
-
-function child(buf: Buffer, box: Box, type: string, skip = 0): Box | undefined {
-	for (const b of boxes(buf, box.body + skip, box.end)) if (b.type === type) return b;
-}
-
-// AVIF keeps Exif and XMP (mime) as items: zero their bytes and retype the
-// items so readers skip them. Pixels and colour info stay untouched.
-function stripAvif(input: Buffer, file: string): Buffer {
-	const buf = Buffer.from(input);
-	try {
-		const top = { type: '', body: 0, end: buf.length };
-		const meta = child(buf, top, 'meta');
-		const iinf = meta && child(buf, meta, 'iinf', 4);
-		const iloc = meta && child(buf, meta, 'iloc', 4);
-		if (!meta || !iinf || !iloc) throw new Error('no meta/iinf/iloc');
-		const idat = child(buf, meta, 'idat', 4);
-
-		const strip = new Set<number>();
-		const iinfVersion = buf[iinf.body];
-		const infeStart = iinf.body + 4 + (iinfVersion === 0 ? 2 : 4);
-		for (const infe of boxes(buf, infeStart, iinf.end)) {
-			const v = buf[infe.body];
-			if (infe.type !== 'infe' || v < 2) continue;
-			let p = infe.body + 4;
-			const id = v === 2 ? buf.readUInt16BE(p) : buf.readUInt32BE(p);
-			p += (v === 2 ? 2 : 4) + 2;
-			const type = buf.toString('latin1', p, p + 4);
-			if (type === 'Exif' || type === 'mime') {
-				strip.add(id);
-				buf.write('free', p, 'latin1');
-			}
-		}
-
-		let p = iloc.body;
-		const v = buf[p];
-		const read = (n: number) => {
-			const value = n === 0 ? 0 : n === 4 ? buf.readUInt32BE(p) : Number(buf.readBigUInt64BE(p));
-			p += n;
-			return value;
-		};
-		const offsetSize = buf[p + 4] >> 4;
-		const lengthSize = buf[p + 4] & 15;
-		const baseSize = buf[p + 5] >> 4;
-		const indexSize = v > 0 ? buf[p + 5] & 15 : 0;
-		p += 6;
-		const count = v < 2 ? buf.readUInt16BE(p) : buf.readUInt32BE(p);
-		p += v < 2 ? 2 : 4;
-		for (let i = 0; i < count; i++) {
-			const id = v < 2 ? buf.readUInt16BE(p) : buf.readUInt32BE(p);
-			p += v < 2 ? 2 : 4;
-			const method = v > 0 ? buf.readUInt16BE(p) & 15 : 0;
-			p += (v > 0 ? 2 : 0) + 2;
-			const base = read(baseSize);
-			const extents = buf.readUInt16BE(p);
-			p += 2;
-			for (let e = 0; e < extents; e++) {
-				read(indexSize);
-				const offset = read(offsetSize);
-				const length = read(lengthSize);
-				if (!strip.has(id)) continue;
-				if (method > 1 || (method === 1 && !idat)) throw new Error('unsupported item location');
-				const start = (method === 1 ? idat!.body : 0) + base + offset;
-				const end = length ? start + length : method === 1 ? idat!.end : buf.length;
-				if (end > buf.length) throw new Error('item out of bounds');
-				buf.fill(0, start, end);
-			}
-		}
-		return buf;
-	} catch (err) {
-		throw new Error(
-			`${file}: cannot strip AVIF metadata (${(err as Error).message}), re-export it`
-		);
-	}
+	const raw = { width, height, channels, depth: 'ushort' } as const;
+	return () => sharp(canvas, { raw });
 }
 
 function shutter(seconds: number): string {
@@ -166,7 +97,9 @@ const sourceOf = new Map<string, string>();
 for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.avif')).sort()) {
 	const src = path.join(SRC, file);
 	const info = await sharp(src).metadata();
-	const { width, height } = info;
+	const rim = rimOf(info.width, info.height);
+	const width = info.width + 2 * rim;
+	const height = info.height + 2 * rim;
 	const { date, title, meta } = await readTags(src, info);
 	const id = `${date}-${title}`;
 	if (sourceOf.has(id)) throw new Error(`${src}: id ${id} is already used by ${sourceOf.get(id)}`);
@@ -178,16 +111,22 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.avif')).sort(
 	const outputs = [original, ...unique.flatMap((w) => [`${id}-${w}.avif`, `${id}-${w}.jpg`])];
 	outputs.forEach((f) => expected.add(f));
 
-	const srcTime = await mtime(src);
+	// this script counts as a source too: a new RIM rebuilds everything
+	const srcTime = Math.max(await mtime(src), await mtime(import.meta.filename));
 	const stale = (await Promise.all(outputs.map((f) => mtime(path.join(OUT, f))))).some(
 		(t) => t < srcTime
 	);
 
 	if (stale) {
 		console.log(`gallery: building ${id}`);
-		await writeFile(path.join(OUT, original), stripAvif(await readFile(src), src));
+		// sharp writes no metadata unless asked, so EXIF and XMP stay behind
+		const frame = await framed(src);
+		await frame()
+			.toColourspace('rgb16')
+			.avif({ lossless: true, bitdepth: 12 })
+			.toFile(path.join(OUT, original));
 		for (const w of unique) {
-			const resized = sharp(src).resize({ width: w });
+			const resized = frame().resize({ width: w }).toColourspace('srgb');
 			await resized
 				.clone()
 				.avif({ quality: 90, effort: 6 })

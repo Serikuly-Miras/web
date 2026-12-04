@@ -64,7 +64,7 @@
 	<button onclick={() => (zoomed = !zoomed)} title={zoomed ? 'fit to screen' : 'actual size'}>
 		<picture class:hidden={loaded}>
 			<source type="image/avif" srcset={photo.large} />
-			<!-- hidden from the first paint: the rim would show before hydration otherwise -->
+			<!-- hidden from the first paint, revealed once it loads -->
 			<img
 				class="loading"
 				{@attach reveal}
@@ -124,16 +124,14 @@
 		cursor: zoom-in;
 	}
 
-	/* the white print rim, as in the gallery; part of the photo, not the theme */
 	img {
-		--rim: 0.75rem;
-		max-width: calc(100% - 2 * var(--rim));
-		max-height: calc(100% - 2 * var(--rim));
+		max-width: 100%;
+		max-height: 100%;
 		width: auto;
 		height: auto;
-		border: var(--rim) solid #fff;
 	}
 
+	/* the white rim is in the image: on the light theme a hairline keeps it off the page */
 	:global(:root.light) img {
 		outline: 1px solid var(--fg-muted);
 		outline-offset: -1px;
@@ -143,7 +141,6 @@
 		display: contents;
 	}
 
-	/* hidden rim and all until the photo arrives, so no empty white frame shows first */
 	img:global(.loading) {
 		visibility: hidden;
 	}
@@ -167,11 +164,10 @@
 		cursor: zoom-out;
 	}
 
-	/* actual size: just the pixels, no rim */
+	/* actual size: every pixel, rim included */
 	.zoomed img {
 		max-width: none;
 		max-height: none;
-		border: none;
 	}
 
 	.info {
