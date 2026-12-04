@@ -1,6 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import photos from '#lib/generated/gallery.json';
-import layout from './gallery/layout.txt?raw';
+import { parse } from 'smol-toml';
+import layout from './gallery/layout.toml?raw';
 
 export type Meta = {
 	title: string;
@@ -19,12 +20,11 @@ export type Photo = (typeof photos)[number] & { meta: Meta };
 
 export default photos as Photo[];
 
-// handwritten rows from layout.txt, in photo order (newest first)
+// handwritten rows from layout.toml, in photo order (newest first)
 export function rows(): Photo[][] {
 	const byId = new Map((photos as Photo[]).map((p) => [p.id, p]));
 	const rowOf = new Map<string, string[]>();
-	for (const line of layout.split('\n')) {
-		const ids = line.replace(/#.*/, '').split(/\s+/).filter(Boolean);
+	for (const ids of (parse(layout).rows ?? []) as string[][]) {
 		for (const id of ids) rowOf.set(id, ids);
 	}
 	const placed = new Set<string>();

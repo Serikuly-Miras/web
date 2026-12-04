@@ -26,14 +26,14 @@
 
 <nav>
 	{#each links as link (link.href)}
-		<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
-			>{link.label}</a
-		>
+		<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>
+			{link.label}
+		</a>
 		&nbsp;|&nbsp;
 	{/each}
-	<button class="theme-toggle" onclick={toggle}
-		>{ready ? (dark ? 'light' : 'dark') : '-----'}</button
-	>
+	<button class="theme-toggle" onclick={toggle}>
+		{ready ? (dark ? 'light' : 'dark') : '-----'}
+	</button>
 </nav>
 
 <style>

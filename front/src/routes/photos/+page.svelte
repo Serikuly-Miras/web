@@ -29,7 +29,7 @@
 							/>
 						</picture>
 					</a>
-					<!-- dev only: the id, for writing src/lib/gallery/layout.txt -->
+					<!-- dev only: the id, for writing src/lib/gallery/layout.toml -->
 					{#if import.meta.env.DEV}
 						<figcaption><small>{photo.id}</small></figcaption>
 					{/if}

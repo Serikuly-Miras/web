@@ -51,13 +51,13 @@
 <svelte:head>
 	<title>{photo.meta.title} | s-miras</title>
 	<!-- the photo starts hidden in the prerendered html; without js nothing would reveal it -->
-	<noscript
-		><style>
+	<noscript>
+		<style>
 			img.loading {
 				visibility: visible !important;
 			}
-		</style></noscript
-	>
+		</style>
+	</noscript>
 </svelte:head>
 
 <div class="viewer" class:zoomed>
@@ -87,18 +87,18 @@
 		{/if}
 	</button>
 	<p class="info">
-		<small
-			>{details(photo)} ·
+		<small>
+			{details(photo)} ·
 			{#if !lossless}
 				<button class="link" onclick={() => (lossless = true)}>show lossless</button> ·
 			{:else if !loaded}
-				<span aria-live="polite"
-					>loading lossless {megabytes(received)} / {megabytes(photo.originalBytes)}</span
-				> ·
+				<span aria-live="polite">
+					loading lossless {megabytes(received)} / {megabytes(photo.originalBytes)}
+				</span> ·
 			{/if}
 			<a href={src ?? photo.original} download={filename}>save</a> ·
-			<a href="/photos">photos</a></small
-		>
+			<a href="/photos">photos</a>
+		</small>
 	</p>
 </div>
 
