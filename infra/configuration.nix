@@ -69,6 +69,10 @@ in
         }
       }
 
+      redir /blog / permanent
+      @blogPost path_regexp blogPost ^/blog/(.+)$
+      redir @blogPost /yap/{re.blogPost.1} permanent
+
       handle {
         encode zstd gzip
         root * /var/www/s-miras/site

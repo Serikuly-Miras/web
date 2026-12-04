@@ -229,7 +229,7 @@
 	</div>
 
 	<p class="info">
-		<small>drag to orbit · right-drag to pan · scroll to zoom · <a href="/blog">blog</a></small>
+		<small>drag to orbit · right-drag to pan · scroll to zoom</small>
 	</p>
 </div>
 
