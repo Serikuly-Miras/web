@@ -6,7 +6,8 @@ import sharp, { type Metadata } from 'sharp';
 const SRC = 'src/lib/gallery';
 const OUT = 'static/gallery';
 const MANIFEST = 'src/lib/generated/gallery.json';
-const WIDTHS = [2560, 3840];
+// gallery-sized copies: a photo there is at most 608 css px wide, so this covers 3x screens
+const PREVIEW = 2560;
 const RIM = 0.03;
 const rimOf = (width: number, height: number) => Math.round(RIM * Math.min(width, height));
 
@@ -104,11 +105,9 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.avif')).sort(
 	const id = `${date}-${title}`;
 	if (sourceOf.has(id)) throw new Error(`${src}: id ${id} is already used by ${sourceOf.get(id)}`);
 	sourceOf.set(id, src);
-	const original = `${id}.avif`;
-	const widths = [...WIDTHS.filter((w) => w < width), Math.min(width, WIDTHS.at(-1)!)];
-	const unique = [...new Set(widths)];
-
-	const outputs = [original, ...unique.flatMap((w) => [`${id}-${w}.avif`, `${id}-${w}.jpg`])];
+	const full = `${id}.avif`;
+	const w = Math.min(width, PREVIEW);
+	const outputs = [full, `${id}-${w}.avif`, `${id}-${w}.jpg`];
 	outputs.forEach((f) => expected.add(f));
 
 	// this script counts as a source too: a new RIM rebuilds everything
@@ -121,36 +120,32 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.avif')).sort(
 		console.log(`gallery: building ${id}`);
 		// sharp writes no metadata unless asked, so EXIF and XMP stay behind
 		const frame = await framed(src);
+		// full resolution, lossy: lossless was 2x the bytes, slow, and aom chokes on it at 40+ MP
 		await frame()
 			.toColourspace('rgb16')
-			.avif({ lossless: true, bitdepth: 12 })
-			.toFile(path.join(OUT, original));
-		for (const w of unique) {
-			const resized = frame().resize({ width: w }).toColourspace('srgb');
-			await resized
-				.clone()
-				.avif({ quality: 90, effort: 6 })
-				.toFile(path.join(OUT, `${id}-${w}.avif`));
-			await resized
-				.clone()
-				.jpeg({ quality: 95, mozjpeg: true, chromaSubsampling: '4:4:4' })
-				.toFile(path.join(OUT, `${id}-${w}.jpg`));
-		}
+			.avif({ quality: 90, bitdepth: 10 })
+			.toFile(path.join(OUT, full));
+		const resized = frame().resize({ width: w }).toColourspace('srgb');
+		await resized
+			.clone()
+			.avif({ quality: 90, effort: 6 })
+			.toFile(path.join(OUT, `${id}-${w}.avif`));
+		await resized
+			.clone()
+			.jpeg({ quality: 95, mozjpeg: true, chromaSubsampling: '4:4:4' })
+			.toFile(path.join(OUT, `${id}-${w}.jpg`));
 	}
-
-	const srcset = (ext: string) => unique.map((w) => `/gallery/${id}-${w}.${ext} ${w}w`).join(', ');
 
 	photos.push({
 		id,
 		date,
 		width,
 		height,
-		avif: srcset('avif'),
-		jpg: srcset('jpg'),
-		fallback: `/gallery/${id}-${unique.at(-1)}.jpg`,
-		large: `/gallery/${id}-${unique.at(-1)}.avif`,
-		original: `/gallery/${original}`,
-		originalBytes: (await stat(path.join(OUT, original))).size,
+		// what the gallery shows; the photo page shows it too (from cache) until the full one is in
+		preview: `/gallery/${id}-${w}.avif`,
+		fallback: `/gallery/${id}-${w}.jpg`,
+		full: `/gallery/${full}`,
+		fullBytes: (await stat(path.join(OUT, full))).size,
 		meta
 	});
 }

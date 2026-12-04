@@ -4,18 +4,16 @@
 	let { data } = $props();
 	let photo = $derived(data.photo);
 
-	// the 4k avif shows right away; the lossless original only loads on request
-	let lossless = $state(false);
+	// the gallery-sized avif shows right away (likely cached) and stands in until the full one arrives
 	let src = $state<string>();
 	let received = $state(0);
 	let loaded = $state(false);
 	let zoomed = $state(false);
 
-	let filename = $derived(photo.original.split('/').pop()!);
+	let filename = $derived(photo.full.split('/').pop()!);
 
 	$effect(() => {
-		if (!lossless) return;
-		const url = photo.original;
+		const url = photo.full;
 		const controller = new AbortController();
 		let blobUrl: string | undefined;
 		received = 0;
@@ -63,7 +61,7 @@
 <div class="viewer" class:zoomed>
 	<button onclick={() => (zoomed = !zoomed)} title={zoomed ? 'fit to screen' : 'actual size'}>
 		<picture class:hidden={loaded}>
-			<source type="image/avif" srcset={photo.large} />
+			<source type="image/avif" srcset={photo.preview} />
 			<!-- hidden from the first paint, revealed once it loads -->
 			<img
 				class="loading"
@@ -89,14 +87,12 @@
 	<p class="info">
 		<small>
 			{details(photo)} ·
-			{#if !lossless}
-				<button class="link" onclick={() => (lossless = true)}>show lossless</button> ·
-			{:else if !loaded}
+			{#if !loaded}
 				<span aria-live="polite">
-					loading lossless {megabytes(received)} / {megabytes(photo.originalBytes)}
+					loading full size {megabytes(received)} / {megabytes(photo.fullBytes)}
 				</span> ·
 			{/if}
-			<a href={src ?? photo.original} download={filename}>save</a> ·
+			<a href={src ?? photo.full} download={filename}>save</a> ·
 			<a href="/photos">photos</a>
 		</small>
 	</p>
@@ -147,15 +143,6 @@
 
 	.hidden {
 		display: none;
-	}
-
-	button.link {
-		flex: none;
-		display: inline;
-		font: inherit;
-		color: var(--fg);
-		text-decoration: underline;
-		cursor: pointer;
 	}
 
 	.zoomed button {

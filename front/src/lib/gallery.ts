@@ -41,7 +41,7 @@ export function rows(): Photo[][] {
 export function details(photo: Photo): string {
 	const { meta } = photo;
 	return [
-		[photo.date, meta.time, meta.offset].filter(Boolean).join(' '),
+		photo.date,
 		meta.camera,
 		meta.lens,
 		meta.focalLength35 ? `${meta.focalLength} (${meta.focalLength35} eq.)` : meta.focalLength,

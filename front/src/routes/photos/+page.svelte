@@ -9,18 +9,15 @@
 <article>
 	<h2>Photos</h2>
 	{#each rows() as row (row[0].id)}
-		{@const sizes = `(min-width: 640px) ${Math.ceil(608 / row.length)}px, ${Math.ceil(100 / row.length)}vw`}
 		<div class="row">
 			{#each row as photo (photo.id)}
 				<figure style:--ratio={photo.width / photo.height}>
 					<a href="/photos/{photo.id}" target="_blank" rel="noopener">
 						<picture>
-							<source type="image/avif" srcset={photo.avif} {sizes} />
+							<source type="image/avif" srcset={photo.preview} />
 							<img
 								{@attach reveal}
 								src={photo.fallback}
-								srcset={photo.jpg}
-								{sizes}
 								width={photo.width}
 								height={photo.height}
 								loading="lazy"
