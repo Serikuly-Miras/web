@@ -1,6 +1,16 @@
 # photos sharing a row, by id, the rest get a row each
 rows = [
 	[
+		"2026-12-05-basket",
+		"2026-12-05-gato4",
+		"2026-12-05-wall",
+	],
+	[
+		"2026-12-05-gato1",
+		"2026-12-05-gato2",
+		"2026-12-05-gato3",
+	],
+	[
 		"2026-11-20-denis-ten",
 		"2026-11-23-reflections",
 		"2026-11-23-marble",
