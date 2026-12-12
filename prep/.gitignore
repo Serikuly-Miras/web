@@ -3,6 +3,7 @@ __pycache__/
 
 # raws and darktable data, too big for git
 /gallery/
+/instagram/
 
 # OS
 .DS_Store
