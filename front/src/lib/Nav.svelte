@@ -30,7 +30,7 @@
 		</a>
 		&nbsp;|&nbsp;
 	{/each}
-	<button class="theme-toggle" onclick={toggle}>
+	<button onclick={toggle}>
 		{ready ? (dark ? 'light' : 'dark') : '-----'}
 	</button>
 </nav>
@@ -43,5 +43,14 @@
 
 	nav a[aria-current='page'] {
 		color: var(--fg);
+	}
+
+	button {
+		background: none;
+		border: none;
+		color: var(--fg);
+		font: inherit;
+		cursor: pointer;
+		padding: 0;
 	}
 </style>

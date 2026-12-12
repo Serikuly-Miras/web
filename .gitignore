@@ -2,3 +2,4 @@
 
 # nix build output symlink
 result
+.ruff_cache

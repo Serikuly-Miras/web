@@ -54,12 +54,3 @@ small {
 	font-size: inherit;
 	color: var(--fg-muted);
 }
-
-button.theme-toggle {
-	background: none;
-	border: none;
-	color: var(--fg);
-	font: inherit;
-	cursor: pointer;
-	padding: 0;
-}

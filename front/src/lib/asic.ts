@@ -31,6 +31,10 @@ export type Design = { id: string; glb: string; glbBytes: number; layout: Layout
 
 export default designs as unknown as Design[];
 
+export function megabytes(bytes: number): string {
+	return `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
 export function formatStat(value: number): string {
 	return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(4)));
 }

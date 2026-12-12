@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { reveal, rows } from '#lib/gallery.ts';
+	import { rows } from '#lib/gallery.ts';
 </script>
 
 <svelte:head>
@@ -16,7 +16,6 @@
 						<picture>
 							<source type="image/avif" srcset={photo.preview} />
 							<img
-								{@attach reveal}
 								src={photo.fallback}
 								width={photo.width}
 								height={photo.height}
@@ -26,7 +25,7 @@
 							/>
 						</picture>
 					</a>
-					<!-- dev only: the id, for writing prep-images/gallery/layout.toml -->
+					<!-- dev only: the id, for writing prep/gallery/layout.toml -->
 					{#if import.meta.env.DEV}
 						<figcaption><small>{photo.id}</small></figcaption>
 					{/if}
@@ -69,10 +68,6 @@
 	:global(:root.light) img {
 		outline: 1px solid var(--fg-muted);
 		outline-offset: -1px;
-	}
-
-	img:global(.loading) {
-		visibility: hidden;
 	}
 
 	figcaption {
