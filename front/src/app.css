@@ -10,12 +10,6 @@
 	--fg-muted: #999;
 }
 
-:root.light {
-	--bg: #fafafa;
-	--fg: #111;
-	--fg-muted: #666;
-}
-
 body {
 	font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 	font-size: 1rem;

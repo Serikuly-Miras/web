@@ -64,12 +64,6 @@
 		height: auto;
 	}
 
-	/* the white rim is in the image: on the light theme a hairline keeps it off the page */
-	:global(:root.light) img {
-		outline: 1px solid var(--fg-muted);
-		outline-offset: -1px;
-	}
-
 	figcaption {
 		margin-top: 0.5rem;
 	}

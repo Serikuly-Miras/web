@@ -61,14 +61,8 @@
 		const resizer = new ResizeObserver(resize);
 		resizer.observe(stage);
 
-		// Follow the site theme: the nav toggles `light` on <html>.
-		const theme = () => {
-			const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-			scene.background = new THREE.Color(bg);
-		};
-		theme();
-		const themer = new MutationObserver(theme);
-		themer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+		scene.background = new THREE.Color(bg);
 
 		// Edge pins are nudged outward so the text sits just off the die.
 		const labels = new THREE.Group();
@@ -125,7 +119,6 @@
 			controller.abort();
 			renderer.setAnimationLoop(null);
 			resizer.disconnect();
-			themer.disconnect();
 			controls.dispose();
 			scene.traverse((obj) => {
 				if (obj instanceof THREE.Mesh) {
