@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { details, megabytes, reveal } from '../../../lib/gallery.ts';
+	import { details, megabytes, reveal } from '#lib/gallery.ts';
 
 	let { data } = $props();
 	let photo = $derived(data.photo);

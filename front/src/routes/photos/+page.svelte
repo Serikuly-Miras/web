@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { reveal, rows } from '../../lib/gallery.ts';
+	import { reveal, rows } from '#lib/gallery.ts';
 </script>
 
 <svelte:head>
@@ -8,7 +8,7 @@
 
 <article>
 	<h2>Photos</h2>
-	{#each rows() as row (row[0].id)}
+	{#each rows as row (row[0].id)}
 		<div class="row">
 			{#each row as photo (photo.id)}
 				<figure style:--ratio={photo.width / photo.height}>
@@ -26,7 +26,7 @@
 							/>
 						</picture>
 					</a>
-					<!-- dev only: the id, for writing src/lib/gallery/layout.toml -->
+					<!-- dev only: the id, for writing prep-images/gallery/layout.toml -->
 					{#if import.meta.env.DEV}
 						<figcaption><small>{photo.id}</small></figcaption>
 					{/if}

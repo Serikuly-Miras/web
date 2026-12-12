@@ -1,7 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
-import photos from '#lib/generated/gallery.json';
-import { parse } from 'smol-toml';
-import layout from './gallery/layout.toml?raw';
+import manifest from '#lib/generated/gallery.json';
 
 export type Meta = {
 	title: string;
@@ -16,27 +14,11 @@ export type Meta = {
 	iso?: number;
 };
 
-export type Photo = (typeof photos)[number] & { meta: Meta };
+export type Photo = (typeof manifest)[number][number] & { meta: Meta };
 
-export default photos as Photo[];
+export const rows = manifest as Photo[][];
 
-// handwritten rows from layout.toml, in photo order (newest first)
-export function rows(): Photo[][] {
-	const byId = new Map((photos as Photo[]).map((p) => [p.id, p]));
-	const rowOf = new Map<string, string[]>();
-	for (const ids of (parse(layout).rows ?? []) as string[][]) {
-		for (const id of ids) rowOf.set(id, ids);
-	}
-	const placed = new Set<string>();
-	const out: Photo[][] = [];
-	for (const photo of photos as Photo[]) {
-		if (placed.has(photo.id)) continue;
-		const row = (rowOf.get(photo.id) ?? [photo.id]).flatMap((id) => byId.get(id) ?? []);
-		for (const p of row) placed.add(p.id);
-		out.push(row);
-	}
-	return out;
-}
+export default rows.flat();
 
 export function details(photo: Photo): string {
 	const { meta } = photo;
@@ -58,7 +40,6 @@ export function megabytes(bytes: number): string {
 	return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
-// hidden (.loading) until loaded; markup may set the class itself to hide from first paint
 export const reveal: Attachment<HTMLImageElement> = (img) => {
 	const show = () => img.classList.remove('loading');
 	if (img.complete) return show();

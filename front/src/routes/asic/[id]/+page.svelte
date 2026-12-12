@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ChipViewer from '../../../lib/ChipViewer.svelte';
+	import ChipViewer from '#lib/ChipViewer.svelte';
 
 	let { data } = $props();
 </script>

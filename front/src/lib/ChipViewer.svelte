@@ -3,8 +3,8 @@
 	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 	import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 	import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-	import { formatStat, type Design } from './asic.ts';
-	import { megabytes } from './gallery.ts';
+	import { formatStat, type Design } from '#lib/asic.ts';
+	import { megabytes } from '#lib/gallery.ts';
 
 	// Mounted inside {#key}, so a design never changes under a live viewer.
 	let { design }: { design: Design } = $props();

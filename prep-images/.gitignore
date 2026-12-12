@@ -1,0 +1,7 @@
+.venv
+__pycache__/
+.gallery-cache.json
+
+# raws and darktable data, too big for git
+/gallery/*
+!/gallery/layout.toml

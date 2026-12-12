@@ -1,4 +1,3 @@
-// every post, by segment; a post lives at src/routes/<segment>/<slug>/+page.svelte
 export const segments = ['yap', 'notes', 'lab'] as const;
 
 export type Segment = (typeof segments)[number];

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { posts, segments } from '../lib/posts.ts';
+	import { posts, segments } from '#lib/posts.ts';
 </script>
 
 <svelte:head>

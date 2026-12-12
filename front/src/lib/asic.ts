@@ -1,4 +1,5 @@
-import designs from '#lib/generated/asic.json';
+// written by the layout tool, with each model at static/asic/<id>.glb
+import designs from '#lib/asic.json';
 
 export type Layer = {
 	name: string;

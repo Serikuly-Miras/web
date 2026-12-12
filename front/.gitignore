@@ -26,11 +26,5 @@ vite.config.ts.timestamp-*
 /static/gallery
 /src/lib/generated
 
-# Gallery source images
-/src/lib/gallery/**/*.avif
-
-# Generated ASIC models
+# ASIC models, written by the layout tool
 /static/asic
-
-# ASIC model sources
-/src/lib/asic/**/*.glb
