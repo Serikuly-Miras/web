@@ -2,8 +2,7 @@
 __pycache__/
 
 # raws and darktable data, too big for git
-/gallery/*
-!/gallery/layout.toml
+/gallery/
 
 # OS
 .DS_Store

@@ -25,7 +25,7 @@
 							/>
 						</picture>
 					</a>
-					<!-- dev only: the id, for writing prep/gallery/layout.toml -->
+					<!-- dev only: the id, for the rows in prep/gallery.toml -->
 					{#if import.meta.env.DEV}
 						<figcaption><small>{photo.id}</small></figcaption>
 					{/if}
