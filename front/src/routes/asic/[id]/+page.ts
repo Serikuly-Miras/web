@@ -1,6 +1,8 @@
 import { error } from '@sveltejs/kit';
 import designs from '#lib/asic.ts';
 
+export const csr = true;
+
 export function entries() {
 	return designs.map((design) => ({ id: design.id }));
 }
