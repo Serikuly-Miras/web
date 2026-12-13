@@ -40,6 +40,34 @@ h3 {
 	line-height: 1.2;
 }
 
+h2 {
+	margin: 2.5rem 0 0.75rem;
+}
+
+h3 {
+	margin: 1.5rem 0 0.25rem;
+}
+
+h2::before {
+	content: '# ';
+	color: var(--fg-muted);
+}
+
+h3::before {
+	content: '## ';
+	color: var(--fg-muted);
+}
+
+ul {
+	list-style: '- ' inside;
+	padding: 0;
+	margin: 0;
+}
+
+li::marker {
+	color: var(--fg-muted);
+}
+
 article {
 	margin-top: 1rem;
 }

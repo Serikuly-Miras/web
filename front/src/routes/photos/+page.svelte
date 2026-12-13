@@ -7,7 +7,7 @@
 </svelte:head>
 
 <article>
-	<h2>Photos</h2>
+	<h2>photos</h2>
 	{#each rows as row (row[0].id)}
 		<div class="row">
 			{#each row as photo (photo.id)}

@@ -3,15 +3,15 @@
 </svelte:head>
 
 <article>
-	<h2>Contacts</h2>
+	<h2>contacts</h2>
 	<ul class="contacts">
-		<li><a href="https://t.me/@serikuly_miras">Telegram</a></li>
-		<li><a href="https://github.com/Serikuly-Miras">GitHub</a></li>
-		<li><a href="https://www.linkedin.com/in/serikuly-miras/">LinkedIn</a></li>
+		<li><a href="https://t.me/@serikuly_miras">telegram</a></li>
+		<li><a href="https://github.com/Serikuly-Miras">github</a></li>
+		<li><a href="https://www.linkedin.com/in/serikuly-miras/">linkedin</a></li>
 		<li>
-			<a href="https://almaty.hh.kz/resume/e5101efeff0c336d4b0039ed1f757454556c32">HeadHunter</a>
+			<a href="https://almaty.hh.kz/resume/e5101efeff0c336d4b0039ed1f757454556c32">headhunter</a>
 		</li>
-		<li><a href="mailto:serikuly.miras.16@gmail.com">Gmail</a></li>
+		<li><a href="mailto:serikuly.miras.16@gmail.com">gmail</a></li>
 	</ul>
 </article>
 
