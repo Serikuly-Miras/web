@@ -1,9 +1,15 @@
 import { parse } from './markdown.ts';
 
-// Posts are markdown files at static/posts/<segment>/<topic>/<slug>.md; these arrays only set the order on the home page.
-export const segments = ['yap', 'notes'] as const;
+// Posts are markdown files at static/posts/<segment>/<topic>/<slug>.md.
+// The home page shows segments in this order.
+export const segments = ['yap', 'notes'];
 
-export const topics = ['hardware', 'postgres', 'photography'] as const;
+// Underline colour for each topic's first letter on the home page; a topic left out gets none.
+export const accents: Record<string, string> = {
+	hardware: '#7fb069', // circuit-board green
+	postgres: '#6b9bd1', // elephant blue
+	darkroom: '#d9625b' // safelight red
+};
 
 const files = import.meta.glob<string>('/static/posts/*/*/*.md', {
 	query: '?raw',
@@ -13,9 +19,7 @@ const files = import.meta.glob<string>('/static/posts/*/*/*.md', {
 
 export const posts = Object.entries(files).map(([path, source]) => {
 	const [segment, topic, slug] = path.slice('/static/posts/'.length, -'.md'.length).split('/');
-	if (!(segments as readonly string[]).includes(segment))
-		throw new Error(`${path}: unknown segment`);
-	if (!(topics as readonly string[]).includes(topic)) throw new Error(`${path}: unknown topic`);
+	if (!segments.includes(segment)) throw new Error(`${path}: unknown segment`);
 	try {
 		return { segment, topic, slug, ...parse(source) };
 	} catch (e) {
@@ -27,4 +31,5 @@ export type Post = (typeof posts)[number];
 
 export const href = (p: Post) => `/${p.segment}/${p.topic}/${p.slug}`;
 
-export const byDate = (a: Post, b: Post) => b.date.localeCompare(a.date);
+// Oldest first, like a log.
+export const byDate = (a: Post, b: Post) => a.date.localeCompare(b.date);
