@@ -1,6 +1,6 @@
 import manifest from '#lib/generated/gallery.json';
 
-export type Meta = {
+type Meta = {
 	title: string;
 	time?: string;
 	camera?: string;

@@ -21,10 +21,6 @@ body {
 	background: var(--bg);
 }
 
-nav {
-	margin-bottom: 2rem;
-}
-
 a {
 	color: var(--fg);
 }
@@ -33,7 +29,6 @@ a:visited {
 	color: var(--fg-muted);
 }
 
-h1,
 h2,
 h3 {
 	font-size: 1.5rem;
@@ -66,10 +61,6 @@ ul {
 
 li::marker {
 	color: var(--fg-muted);
-}
-
-article {
-	margin-top: 1rem;
 }
 
 small {

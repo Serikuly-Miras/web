@@ -12,8 +12,6 @@ export type Layer = {
 export type Label = {
 	text: string;
 	position: [number, number, number];
-	layer: string;
-	direction: string;
 	use: string;
 };
 

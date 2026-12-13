@@ -1,4 +1,4 @@
-// Just the markdown the posts use: a date frontmatter, `#`/`##` headings, paragraphs, `- ` lists and links.
+// Just the markdown the pages use: a date frontmatter on posts, `#`/`##` headings, paragraphs, `- ` lists and links.
 
 const escape = (s: string) =>
 	s
@@ -24,7 +24,15 @@ function block(text: string) {
 	return `<p>${inline(lines.join(' '))}</p>`;
 }
 
-/** Splits off the frontmatter and the leading `# title`, and renders the rest to HTML. */
+/** Renders markdown without frontmatter. */
+export const render = (source: string) =>
+	source
+		.trim()
+		.split(/\n\s*\n/)
+		.map(block)
+		.join('\n');
+
+/** For posts: splits off the frontmatter and the leading `# title`, and renders the rest to HTML. */
 export function parse(source: string) {
 	const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
 	if (!match) throw new Error('post is missing its --- frontmatter ---');

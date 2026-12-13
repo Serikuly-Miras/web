@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { byDate, href, posts, segments, topics, type Post } from '#lib/posts.ts';
+	import { render } from '#lib/markdown.ts';
+	import { byDate, href, posts, segments, topics } from '#lib/posts.ts';
+	import intro from '/static/home.md?raw';
 </script>
 
 <svelte:head>
@@ -7,17 +9,9 @@
 </svelte:head>
 
 <article>
-	<h2>hello!</h2>
-	<p>
-		I'm Serikuly Miras, data platform engineer, occasionally larping as a photographer and embedded
-		dev.
-	</p>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- built from our own markdown, text is escaped -->
+	{@html render(intro)}
 </article>
-
-{#snippet entry(post: Post)}
-	<small>{post.date}</small>
-	<a href={href(post)}>{post.title}</a>
-{/snippet}
 
 {#each segments as segment (segment)}
 	{@const inSegment = posts.filter((p) => p.segment === segment).sort(byDate)}
@@ -29,13 +23,10 @@
 				<h3>{topic}</h3>
 				<ul>
 					{#each inTopic as post (post.slug)}
-						<li>{@render entry(post)}</li>
+						<li><small>{post.date}</small> <a href={href(post)}>{post.title}</a></li>
 					{/each}
 				</ul>
 			{/if}
 		{/each}
-		{#if !inSegment.length}
-			<p><small>nothing yet</small></p>
-		{/if}
 	</section>
 {/each}

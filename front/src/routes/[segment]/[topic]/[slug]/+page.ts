@@ -1,14 +1,14 @@
 import { error } from '@sveltejs/kit';
 import { posts } from '#lib/posts.ts';
-import type { EntryGenerator, PageLoad } from './$types';
 
-export const entries: EntryGenerator = () =>
-	posts.map(({ segment, topic, slug }) => ({ segment, topic, slug }));
+export function entries() {
+	return posts.map(({ segment, topic, slug }) => ({ segment, topic, slug }));
+}
 
-export const load: PageLoad = ({ params }) => {
+export function load({ params }) {
 	const post = posts.find(
 		(p) => p.segment === params.segment && p.topic === params.topic && p.slug === params.slug
 	);
-	if (!post) error(404);
+	if (!post) error(404, 'Post not found');
 	return { post };
-};
+}
