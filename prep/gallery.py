@@ -19,7 +19,6 @@ PREVIEW_WIDTH = CONFIG["images"]["preview_width_px"]
 AVIF_OPTIONS = CONFIG["images"]["avif_options"]
 JPEG_OPTIONS = CONFIG["images"]["jpeg_options"]
 EXIF_ALIASES = CONFIG.get("exif_aliases", {})
-SHARED_ROWS = CONFIG.get("layout", {}).get("shared_rows", [])
 
 XMP_TITLE = re.compile(r"<dc:title>\s*<rdf:Alt>\s*<rdf:li[^>]*>([^<]+)</rdf:li>")
 URL_SAFE = re.compile(r"[a-z0-9-]+")
@@ -81,18 +80,6 @@ def write_images(image, files):
     preview.save(files["fallback"], **JPEG_OPTIONS)
 
 
-def group_rows(photos):
-    """Shared rows from gallery.toml; the rest get a row each, all newest first."""
-    row_of = {id: ids for ids in SHARED_ROWS for id in ids}
-    placed, out = set(), []
-    for id in photos:
-        if id not in placed:
-            row = [photos[i] for i in row_of.get(id, [id]) if i in photos]
-            placed.update(p["id"] for p in row)
-            out.append(row)
-    return out
-
-
 def main():
     force = "--force" in sys.argv
     PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
@@ -142,10 +129,10 @@ def main():
             print(f"gallery: removing {file.name}")
             file.unlink()
 
-    newest = sorted(
+    # rows on the photos page are laid out by hand in static/photos.md
+    manifest = sorted(
         photos.values(), key=lambda p: (p["date"], p["meta"]["time"]), reverse=True
     )
-    manifest = group_rows({p["id"]: p for p in newest})
     MANIFEST_FILE.write_text(
         json.dumps(manifest, indent="\t", ensure_ascii=False) + "\n"
     )

@@ -10,11 +10,10 @@ type Meta = {
 	iso?: number;
 };
 
-export type Photo = (typeof manifest)[number][number] & { meta: Meta };
+export type Photo = (typeof manifest)[number] & { meta: Meta };
 
-export const rows = manifest as Photo[][];
-
-export default rows.flat();
+// newest first; rows on the photos page come from static/photos.md
+export default manifest as Photo[];
 
 export function details(photo: Photo): string {
 	const { meta } = photo;

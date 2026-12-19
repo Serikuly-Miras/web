@@ -40,27 +40,3 @@ ratios = [{ min = 2.5, max = 3.0, tags = ["#panorama"] }]
 [exif_aliases]
 "ILCE-7RM2" = "A7R2"
 "ILCE-6400" = "A6400"
-
-[layout]
-shared_rows = [
-	[
-		"2026-12-05-basket",
-		"2026-12-05-gato4",
-		"2026-12-05-wall",
-	],
-	[
-		"2026-12-05-gato1",
-		"2026-12-05-gato2",
-		"2026-12-05-gato3",
-	],
-	[
-		"2026-11-20-denis-ten",
-		"2026-11-23-reflections",
-		"2026-11-23-marble",
-	],
-	[
-		"2026-10-04-pole",
-		"2026-09-30-squid",
-		"2026-09-27-nostalgic",
-	],
-]

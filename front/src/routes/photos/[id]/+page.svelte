@@ -3,7 +3,6 @@
 
 	let { data } = $props();
 	let photo = $derived(data.photo);
-	let zoomed = $state(false);
 	let filename = $derived(photo.full.split('/').pop()!);
 </script>
 
@@ -11,13 +10,14 @@
 	<title>{photo.meta.title} | s-miras</title>
 </svelte:head>
 
-<div class="viewer" class:zoomed>
-	<button onclick={() => (zoomed = !zoomed)} title={zoomed ? 'fit to screen' : 'actual size'}>
+<div class="viewer">
+	<!-- the browser's own image view zooms to actual size -->
+	<a class="photo" href={photo.full} title="full size">
 		<picture>
 			<source type="image/avif" srcset={photo.full} />
 			<img src={photo.fallback} width={photo.width} height={photo.height} alt={photo.meta.title} />
 		</picture>
-	</button>
+	</a>
 	<p class="info">
 		<small>
 			{details(photo)} ·
@@ -31,21 +31,17 @@
 	.viewer {
 		position: fixed;
 		inset: 0;
-		overflow: auto;
 		background: var(--bg);
 		display: flex;
 		flex-direction: column;
 	}
 
-	button {
+	.photo {
 		flex: 1;
 		min-height: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: none;
-		border: none;
-		padding: 0;
 		cursor: zoom-in;
 	}
 
@@ -60,25 +56,9 @@
 		display: contents;
 	}
 
-	.zoomed button {
-		flex: none;
-		display: block;
-		cursor: zoom-out;
-	}
-
-	/* actual size: every pixel, rim included */
-	.zoomed img {
-		max-width: none;
-		max-height: none;
-	}
-
 	.info {
 		margin: 0;
 		padding: 0.5rem 1rem;
 		text-align: center;
-	}
-
-	.zoomed .info {
-		display: none;
 	}
 </style>

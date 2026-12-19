@@ -53,6 +53,21 @@ li::marker {
 	color: var(--fg-muted);
 }
 
+table {
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: 0 2rem 0 0;
+	text-align: left;
+}
+
+th {
+	font-weight: normal;
+	color: var(--fg-muted);
+}
+
 small {
 	font-size: inherit;
 	color: var(--fg-muted);
