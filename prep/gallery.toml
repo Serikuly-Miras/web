@@ -13,19 +13,50 @@ avif_options = { quality = 90, subsampling = "4:4:4" }
 jpeg_options = { quality = 95, subsampling = 0 }
 
 [instagram]
+panorama = { min_ratio = 2.5, max_ratio = 3.0, slices = 3, tags = [
+    "#panorama",
+] }
 out_dir = "instagram"
 size_px = [1440, 1800]
-frame_share_of_short_side = 0.025
-# wider photos become a carousel: slices, then the whole photo as the last frame
-split_wider_than = 2.0
-split_into_frames = [2, 3]
+frame_share_of_short_side = 0.05
 unsharp_mask = { radius = 1.0, percent = 120, threshold = 2 }
-jpeg_options = { quality = 95, subsampling = 0 }
+caption = { font = "../front/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff", size_px = 26, color = "#000", signature = "0x736d00" }
+
+[instagram.posts]
+almaty-01 = [["2026-09-27-ducks"], ["2026-10-04-silence"], ["2026-10-04-crop"]]
+b-sides-01 = [
+    [
+        "2026-11-23-flower",
+    ],
+    [
+        "2026-11-20-denis-ten",
+        "2026-11-23-marble",
+    ],
+]
+almaty-02 = [["2026-12-05-smile"], ["2026-12-05-river"], ["2026-11-23-dark"]]
+b-sides-02 = [
+    [
+        "2026-11-23-reflections",
+        "2026-12-05-basket",
+    ],
+    [
+        "2026-12-05-wall",
+        "",
+    ],
+]
+cats-show-01 = [
+    [
+        "2026-12-05-gato4",
+        "2026-12-05-gato1",
+    ],
+    [
+        "2026-12-05-gato3",
+        "2026-12-05-gato2",
+    ],
+]
 
 [instagram.tags]
-file = "tags.txt"
 always = ["#photography"]
-ratios = [{ min = 2.5, max = 3.0, tags = ["#panorama"] }]
 
 [instagram.tags.camera]
 "A7R2" = ["#sonya7rii"]
@@ -35,8 +66,9 @@ ratios = [{ min = 2.5, max = 3.0, tags = ["#panorama"] }]
 "FE 55mm F1.8 ZA" = ["#zeiss", "#55mm"]
 "Viltrox 20mm F2.8 FE" = ["#viltrox", "#20mm"]
 "Viltrox 56mm F1.7 E" = ["#viltrox", "#56mm"]
-"E PZ 16-50mm F3.5-5.6 OSS II" = []
+"16-50mm F3.5-5.6 II" = []
 
 [exif_aliases]
 "ILCE-7RM2" = "A7R2"
 "ILCE-6400" = "A6400"
+"E PZ 16-50mm F3.5-5.6 OSS II" = "16-50mm F3.5-5.6 II"
