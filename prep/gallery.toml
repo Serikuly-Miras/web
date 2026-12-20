@@ -24,7 +24,7 @@ caption = { font = "../front/node_modules/@fontsource/ibm-plex-mono/files/ibm-pl
 
 [instagram.posts]
 almaty-01 = [["2026-09-27-ducks"], ["2026-10-04-silence"], ["2026-10-04-crop"]]
-b-sides-01 = [
+b-side-01 = [
     [
         "2026-11-23-flower",
     ],
@@ -34,7 +34,7 @@ b-sides-01 = [
     ],
 ]
 almaty-02 = [["2026-12-05-smile"], ["2026-12-05-river"], ["2026-11-23-dark"]]
-b-sides-02 = [
+b-side-02 = [
     [
         "2026-11-23-reflections",
         "2026-12-05-basket",
@@ -44,7 +44,7 @@ b-sides-02 = [
         "",
     ],
 ]
-cats-show-01 = [
+cat-show-01 = [
     [
         "2026-12-05-gato4",
         "2026-12-05-gato1",
