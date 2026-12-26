@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="text-scale" content="scale" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<title>{% block title %}{{ page.title }}{% endblock %} | s-miras</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<nav>
+{% for href, label in [("/", "home"), ("/photos/", "photos"), ("/contacts/", "contacts")] %}
+<a href="{{ href }}"{% if href == url %} aria-current="page"{% endif %}>{{ label }}</a>{% if not loop.last %}&nbsp;|&nbsp;{% endif %}
+
+{% endfor %}
+</nav>
+{% block body %}{% endblock %}
+</body>
+</html>

@@ -60,7 +60,10 @@ in
     virtualHosts."s-miras.com".extraConfig = ''
       encode zstd gzip
       root * /var/www/s-miras/site
-      try_files {path} {path}.html
+      @media path /gallery/* /fonts/*
+      header @media Cache-Control "max-age=86400, stale-while-revalidate=31536000"
+      @pages not path /gallery/* /fonts/*
+      header @pages Cache-Control no-cache
       file_server
     '';
   };

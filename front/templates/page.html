@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<article>
+{% if page.date %}
+<h2>{{ page.title }}</h2>
+<p><small>{{ page.date }}</small></p>
+{% endif %}
+{{ page.html | safe }}
+</article>
+{% endblock %}

@@ -1,0 +1,204 @@
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/ibm-plex-mono-latin-700-normal.woff2) format("woff2");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --fg-muted: #999;
+}
+
+/* bigger text on laptops and desktops; everything else is in rem and follows */
+@media (min-width: 800px) {
+  html {
+    font-size: 125%;
+  }
+}
+
+body {
+  font-family:
+    "IBM Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono",
+    monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+a {
+  color: var(--fg);
+}
+
+a:visited {
+  color: var(--fg-muted);
+}
+
+h2,
+h3 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+}
+
+h3 {
+  margin: 1.5rem 0 0.25rem;
+}
+
+ul {
+  list-style: "- " inside;
+  padding: 0;
+  margin: 0;
+}
+
+li::marker {
+  color: var(--fg-muted);
+}
+
+/* the page is wide for photos; text keeps a readable line length */
+p,
+ul {
+  max-width: 40rem;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0 2rem 0 0;
+  text-align: left;
+}
+
+th {
+  font-weight: normal;
+  color: var(--fg-muted);
+}
+
+/* browsers shrink code by default */
+code,
+pre {
+  font: inherit;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+small {
+  font-size: inherit;
+  color: var(--fg-muted);
+}
+
+nav {
+  margin-bottom: 2.5rem;
+}
+
+nav a,
+nav a:visited {
+  color: var(--fg-muted);
+}
+
+nav a[aria-current="page"] {
+  color: var(--fg);
+}
+
+/* home: notes list */
+
+.log {
+  list-style: none;
+}
+
+.initial {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 4px;
+}
+
+/* photos inside a page */
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* each grows by aspect ratio: photos in a row share one height */
+figure {
+  flex: var(--ratio) 1 0;
+  margin: 0 0 0.5rem;
+  min-width: 0;
+}
+
+/* alone in a row: fixed height; ones too wide for that shrink to the column */
+figure:only-child {
+  flex: none;
+  width: min(100%, calc(24rem * var(--ratio)));
+}
+
+figure a {
+  display: block;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* single photo page */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.photo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+
+.photo picture {
+  display: contents;
+}
+
+.photo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.info {
+  max-width: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  text-align: center;
+}

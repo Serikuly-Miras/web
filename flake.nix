@@ -26,16 +26,18 @@
           name = "deploy";
           runtimeInputs = [
             pkgs.rsync
+            pkgs.ruff
+            pkgs.uv
             pkgs.nixos-rebuild
           ];
           text = ''
             host=web # ssh alias, see ~/.ssh/config
             root="$(git rev-parse --show-toplevel)"
 
-            echo "==> lint + check + build (on this machine)"
-            npm --prefix "$root/front" run lint
-            npm --prefix "$root/front" run check
-            npm --prefix "$root/front" run build
+            echo "==> lint + build (on this machine)"
+            ruff check "$root/front" "$root/prep"
+            ruff format --check "$root/front" "$root/prep"
+            uv run --locked --directory "$root/front" build.py
 
             echo "==> site -> $host:/var/www/s-miras/site"
             rsync -rlp --checksum --delete --info=stats1 \

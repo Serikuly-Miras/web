@@ -4,7 +4,7 @@ darktable_exports_dir = "gallery"
 [site]
 photos_dir = "../front/static/gallery"
 photos_url = "/gallery"
-manifest_file = "../front/src/lib/generated/gallery.json"
+manifest_file = "../front/static/gallery.json"
 
 [images]
 frame_share_of_short_side = 0.025
@@ -20,7 +20,7 @@ out_dir = "instagram"
 size_px = [1440, 1800]
 frame_share_of_short_side = 0.05
 unsharp_mask = { radius = 1.0, percent = 120, threshold = 2 }
-caption = { font = "../front/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff", size_px = 26, color = "#000", signature = "0x736d00" }
+caption = { font = "fonts/ibm-plex-mono-latin-400-normal.woff", size_px = 26, color = "#000", signature = "0x736d00" }
 
 [instagram.posts]
 almaty-01 = [["2026-09-27-ducks"], ["2026-10-04-silence"], ["2026-10-04-crop"]]

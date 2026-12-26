@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set accents = {
+  "hardware": "#7fb069",
+  "postgres": "#6b9bd1",
+  "darkroom": "#d9625b",
+} %}
+{% block title %}home{% endblock %}
+{% block body %}
+<article>
+<h2>{{ page.title }}</h2>
+{{ page.html | safe }}
+</article>
+<section>
+<h2>notes</h2>
+<ul class="log">
+{% for note in notes %}
+<li><small>{{ note.date }} <span class="initial" style="text-decoration-color: {{ accents.get(note.topic, "transparent") }}">{{ note.topic[0] }}</span>{{ note.topic[1:] }} |</small> <a href="{{ note.url }}">{{ note.title }}</a></li>
+{% endfor %}
+</ul>
+</section>
+{% endblock %}

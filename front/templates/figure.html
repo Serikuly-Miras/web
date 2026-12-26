@@ -1,0 +1,6 @@
+<figure style="--ratio: {{ photo.width / photo.height }}">
+<a href="/photos/{{ photo.id }}/" target="_blank" rel="noopener"><picture>
+<source type="image/avif" srcset="{{ photo.preview }}" />
+<img src="{{ photo.fallback }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" decoding="async" alt="{{ alt }}" />
+</picture></a>
+</figure>
