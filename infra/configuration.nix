@@ -60,7 +60,7 @@ in
     virtualHosts."s-miras.com".extraConfig = ''
       encode zstd gzip
       root * /var/www/s-miras/site
-      try_files {path} {path}.html /index.html
+      try_files {path} {path}.html
       file_server
     '';
   };
