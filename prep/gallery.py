@@ -129,7 +129,7 @@ def main():
             print(f"gallery: removing {file.name}")
             file.unlink()
 
-    # rows on the photos page are laid out by hand in static/photos.md
+    # rows on the photos page are laid out by hand in content/photos.md
     manifest = sorted(
         photos.values(), key=lambda p: (p["date"], p["meta"]["time"]), reverse=True
     )

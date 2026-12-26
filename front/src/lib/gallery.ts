@@ -12,7 +12,7 @@ type Meta = {
 
 export type Photo = (typeof manifest)[number] & { meta: Meta };
 
-// newest first; rows on the photos page come from static/photos.md
+// newest first; rows on the photos page come from content/photos.md
 export default manifest as Photo[];
 
 export function details(photo: Photo): string {

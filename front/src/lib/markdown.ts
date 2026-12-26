@@ -1,6 +1,6 @@
 // Just the markdown the pages use: a date frontmatter on posts, `#`/`##` headings, paragraphs, `- ` lists, `|` tables, `![]()` image rows and links.
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
 	s
 		.replaceAll('&', '&amp;')
 		.replaceAll('<', '&lt;')
@@ -11,13 +11,11 @@ const inline = (s: string) =>
 	escape(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
 
 /** Turns `![alt](src)` into HTML; alt arrives unescaped. */
-type Image = (alt: string, src: string) => string;
-
-const plainImage: Image = (alt, src) => `<img src="${escape(src)}" alt="${escape(alt)}" />`;
+export type Image = (alt: string, src: string) => string;
 
 const imageLine = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 
-function block(text: string, image: Image = plainImage) {
+function block(text: string, image: Image) {
 	const heading = text.match(/^(#{1,2}) (.+)$/);
 	// The site's top heading is h2, so `#` maps to h2 and `##` to h3.
 	if (heading) {
@@ -51,24 +49,16 @@ function block(text: string, image: Image = plainImage) {
 	return `<p>${inline(lines.join(' '))}</p>`;
 }
 
-/** Renders markdown without frontmatter; `image` decides what an image becomes. */
-export const render = (source: string, image?: Image) =>
-	source
-		.trim()
-		.split(/\n\s*\n/)
-		.map((text) => block(text, image))
-		.join('\n');
-
-/** For posts: splits off the frontmatter and the leading `# title`, and renders the rest to HTML. */
-export function parse(source: string) {
-	const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-	if (!match) throw new Error('post is missing its --- frontmatter ---');
+/** Splits off the optional frontmatter and the leading `# title`, and renders the rest to HTML; `image` decides what an image becomes. */
+export function parse(source: string, image: Image) {
+	const [, frontmatter, body] = source.match(/^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/)!;
 	const meta = Object.fromEntries(
-		match[1].split('\n').map((line) => line.split(/:\s*/, 2) as [string, string])
+		(frontmatter?.split('\n') ?? []).map((line) => line.split(/:\s*/, 2) as [string, string])
 	);
-	const [first, ...rest] = match[2].trim().split(/\n\s*\n/);
-	if (!first.startsWith('# ')) throw new Error('post must start with a # title');
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date ?? '')) throw new Error('post needs date: YYYY-MM-DD');
-	const html = rest.map((text) => block(text)).join('\n');
-	return { title: first.slice(2), date: meta.date as string, html };
+	const [first, ...rest] = body.trim().split(/\n\s*\n/);
+	if (!first.startsWith('# ')) throw new Error('page must start with a # title');
+	const date: string | undefined = meta.date;
+	if (date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(date))
+		throw new Error('date must be YYYY-MM-DD');
+	return { title: first.slice(2), date, html: rest.map((text) => block(text, image)).join('\n') };
 }
