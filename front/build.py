@@ -34,11 +34,13 @@ def write(url, name, **data):
 
 
 def load_photos():
-    photos = json.loads((STATIC / "gallery.json").read_text())
+    photos = json.loads((STATIC / "gallery/gallery.json").read_text())
     for photo in photos:
         for size in ("full", "preview", "fallback"):
             if not (STATIC / photo[size].lstrip("/")).is_file():
-                raise ValueError(f"missing {photo[size]}, run prep/gallery.py")
+                raise ValueError(
+                    f"missing {photo[size]}, run gallery.py in toolbox/gallery"
+                )
     return {photo["id"]: photo for photo in photos}
 
 

@@ -35,8 +35,8 @@
             root="$(git rev-parse --show-toplevel)"
 
             echo "==> lint + build (on this machine)"
-            ruff check "$root/front" "$root/prep"
-            ruff format --check "$root/front" "$root/prep"
+            ruff check "$root/front"
+            ruff format --check "$root/front"
             uv run --locked --directory "$root/front" build.py
 
             echo "==> site -> $host:/var/www/s-miras/site"
