@@ -1,10 +1,27 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   user = "web";
   sshKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMqsNb2pPg1yKwbIjMmfLZkiu1UlIQtoSM0WzDmq3Mth"
   ];
+  port = "8000";
+  gallery = "/var/www/s-miras/gallery";
+  python = pkgs.python3.withPackages (ps: [
+    ps.fastapi
+    ps.jinja2
+    ps.markdown
+    ps.uvicorn
+  ]);
+  source = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../app.py
+      ../content
+      ../static
+      ../templates
+    ];
+  };
 in
 {
   imports = [
@@ -59,18 +76,31 @@ in
     enable = true;
     virtualHosts."s-miras.com".extraConfig = ''
       encode zstd gzip
-      root * /var/www/s-miras/site
       @media path /gallery/* /fonts/*
       header @media Cache-Control "max-age=86400, stale-while-revalidate=31536000"
       @pages not path /gallery/* /fonts/*
       header @pages Cache-Control no-cache
-      file_server
+      reverse_proxy 127.0.0.1:${port} {
+        # wait out app restarts
+        lb_try_duration 10s
+      }
     '';
   };
 
+  systemd.services.web = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    environment.GALLERY = gallery;
+    serviceConfig = {
+      ExecStart = "${python}/bin/python -m uvicorn --app-dir ${source} --port ${port} app:app";
+      DynamicUser = true;
+      Restart = "always";
+    };
+  };
+
   systemd.tmpfiles.rules = [
-    "d /var/www/s-miras       0755 ${user} users -"
-    "d /var/www/s-miras/site  0755 ${user} users -"
+    "d /var/www/s-miras  0755 ${user} users -"
+    "d ${gallery}  0755 ${user} users -"
   ];
 
   # --- nix / maintenance ---

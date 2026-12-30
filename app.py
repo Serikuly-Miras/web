@@ -1,15 +1,19 @@
 import json
 import os
 import re
-import shutil
-import sys
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markdown import markdown
 
 HERE = Path(__file__).resolve().parent
-CONTENT, STATIC, BUILD = HERE / "content", HERE / "static", HERE / "build"
+CONTENT, STATIC = HERE / "content", HERE / "static"
+# The server keeps photos outside the app
+GALLERY = Path(os.environ.get("GALLERY", STATIC / "gallery"))
 TEMPLATES = Environment(
     loader=FileSystemLoader(HERE / "templates"),
     autoescape=True,
@@ -27,17 +31,11 @@ def template(name, **data):
     return TEMPLATES.get_template(name).render(data)
 
 
-def write(url, name, **data):
-    file = BUILD / url.strip("/") / "index.html"
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(template(name, url=url, **data))
-
-
 def load_photos():
-    photos = json.loads((STATIC / "gallery/gallery.json").read_text())
+    photos = json.loads((GALLERY / "gallery.json").read_text())
     for photo in photos:
         for size in ("full", "preview", "fallback"):
-            if not (STATIC / photo[size].lstrip("/")).is_file():
+            if not (GALLERY / photo[size].removeprefix("/gallery/")).is_file():
                 raise ValueError(
                     f"missing {photo[size]}, run gallery.py in toolbox/gallery"
                 )
@@ -76,26 +74,45 @@ def load_page(file, photos):
     }
 
 
-def build():
+def render_site():
     photos = load_photos()
     pages = [load_page(file, photos) for file in sorted(CONTENT.rglob("*.md"))]
     notes = [page for page in pages if page["url"].startswith("/notes/")]
     notes.sort(key=lambda note: note["date"])
 
-    shutil.rmtree(BUILD, ignore_errors=True)
-    shutil.copytree(
-        STATIC, BUILD, copy_function=os.link, ignore=shutil.ignore_patterns(".DS_Store")
-    )
+    site = {}
     for page in pages:
-        name = "home.html" if page["url"] == "/" else "page.html"
-        write(page["url"], name, page=page, notes=notes)
+        url = page["url"]
+        name = "home.html" if url == "/" else "page.html"
+        site[url] = template(name, url=url, page=page, notes=notes)
     for id, photo in photos.items():
-        write(f"/photos/{id}/", "photo.html", photo=photo)
-    print(f"site: {len(pages) + len(photos)} pages")
+        url = f"/photos/{id}/"
+        site[url] = template("photo.html", url=url, photo=photo)
+    return site
+
+
+# Rendered once at startup, so a broken page stops the app instead of a request
+SITE = render_site()
+static = StaticFiles(directory=STATIC)
+app = FastAPI(openapi_url=None)
+app.mount("/gallery", StaticFiles(directory=GALLERY))
+
+
+@app.get("/api/hello")
+def hello():
+    return {"message": "hello"}
+
+
+# Matches everything, keep it last
+@app.api_route("/{path:path}", methods=["GET", "HEAD"])
+async def page_or_file(path: str, request: Request):
+    url = f"/{path}"
+    if url in SITE:
+        return HTMLResponse(SITE[url])
+    if f"{url}/" in SITE:
+        return RedirectResponse(f"{url}/", status_code=308)
+    return await static.get_response(path, request.scope)
 
 
 if __name__ == "__main__":
-    try:
-        build()
-    except (OSError, ValueError, TemplateError) as e:
-        sys.exit(f"site: {e}")
+    uvicorn.run("app:app", reload=True, reload_includes=["*.py", "*.md", "*.html"])

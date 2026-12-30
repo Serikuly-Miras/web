@@ -34,14 +34,14 @@
             host=web # ssh alias, see ~/.ssh/config
             root="$(git rev-parse --show-toplevel)"
 
-            echo "==> lint + build (on this machine)"
-            ruff check "$root/front"
-            ruff format --check "$root/front"
-            uv run --locked --directory "$root/front" build.py
+            echo "==> lint + render every page (on this machine)"
+            ruff check "$root"
+            ruff format --check "$root"
+            uv run --locked --directory "$root" python -c "import app"
 
-            echo "==> site -> $host:/var/www/s-miras/site"
-            rsync -rlp --checksum --delete --info=stats1 \
-              "$root/front/build/" "$host:/var/www/s-miras/site/"
+            echo "==> photos -> $host:/var/www/s-miras/gallery"
+            rsync -rlp --checksum --delete --exclude=.DS_Store --info=stats1 \
+              "$root/static/gallery/" "$host:/var/www/s-miras/gallery/"
 
             echo "==> system"
             nixos-rebuild switch \
@@ -49,6 +49,9 @@
               --target-host "$host" \
               --build-host "$host" \
               --sudo
+
+            # photos are read at startup, and they can change without the app
+            ssh "$host" sudo systemctl restart web
           '';
         };
       });

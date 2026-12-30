@@ -1,6 +1,0 @@
-/build
-__pycache__/
-.DS_Store
-
-# Built by toolbox/gallery, copied or symlinked here
-/static/gallery

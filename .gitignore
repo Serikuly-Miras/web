@@ -1,5 +1,11 @@
 .vscode
+.DS_Store
+.ruff_cache
+.venv
+__pycache__/
 
 # nix build output symlink
 result
-.ruff_cache
+
+# Built by toolbox/gallery, copied or symlinked here
+/static/gallery
