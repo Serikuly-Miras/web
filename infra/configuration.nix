@@ -109,6 +109,7 @@ in
     enable = true;
     virtualHosts."s-miras.com".extraConfig = ''
       encode zstd gzip
+      header Strict-Transport-Security max-age=31536000
       @media path /gallery/* /fonts/*
       header @media Cache-Control "max-age=86400, stale-while-revalidate=31536000"
       @pages not path /gallery/* /fonts/*
