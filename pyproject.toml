@@ -15,4 +15,4 @@ dev = [
 ]
 
 [tool.uv]
-system-certs = true
+native-tls = true
