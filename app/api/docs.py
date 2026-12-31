@@ -17,5 +17,8 @@ def docs() -> HTMLResponse:
     return get_swagger_ui_html(
         openapi_url="/api/openapi.json",
         title="api docs | s-miras",
+        swagger_js_url="/swagger/swagger-ui-bundle.js",
+        swagger_css_url="/swagger/swagger-ui.css",
         swagger_favicon_url="/favicon.svg",
+        swagger_ui_parameters={"validatorUrl": None},
     )
