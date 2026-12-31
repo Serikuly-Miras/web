@@ -92,6 +92,8 @@ in
     after = [ "network.target" ];
     environment.GALLERY = gallery;
     serviceConfig = {
+      # API_PASSWORD, without it the secured routes stay locked
+      EnvironmentFile = "-/var/lib/web.env";
       ExecStart = "${python}/bin/python -m uvicorn --app-dir ${source} --port ${port} app.main:app";
       DynamicUser = true;
       Restart = "always";

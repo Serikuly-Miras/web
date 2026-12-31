@@ -8,7 +8,7 @@ router = APIRouter()
 static = StaticFiles(directory=STATIC)
 
 
-@router.api_route("/{path:path}", methods=["GET", "HEAD"])
+@router.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 async def page_or_file(path: str, request: Request):
     site = request.app.state.site
     url = f"/{path}"
