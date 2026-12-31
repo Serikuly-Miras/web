@@ -7,6 +7,13 @@ let
   ];
   port = "8000";
   gallery = "/var/www/s-miras/gallery";
+  webJail = {
+    backend = "auto";
+    logpath = "/var/log/caddy/access-s-miras.com.log";
+    port = "http,https";
+    findtime = "10m";
+    bantime = "1d";
+  };
   python = pkgs.python3.withPackages (ps: [
     ps.fastapi
     ps.jinja2
@@ -69,7 +76,33 @@ in
     };
   };
 
-  services.fail2ban.enable = true;
+  services.fail2ban = {
+    enable = true;
+    jails = {
+      # wrong passwords on the secured api routes
+      web-login = {
+        filter.Definition = {
+          failregex = ''"remote_ip":"<HOST>".*"Authorization":\[.*"status":401,'';
+          datepattern = ''"ts":{EPOCH}'';
+        };
+        settings = webJail // {
+          maxretry = 5;
+        };
+      };
+      # scanners looking for things this site never had
+      web-probe = {
+        filter.Definition = {
+          failregex = ''"remote_ip":"<HOST>".*"uri":"[^"]*(?:\.php|/\.env|/\.git|/\.aws|/wp-)[^"]*".*"status":404,'';
+          datepattern = ''"ts":{EPOCH}'';
+        };
+        settings = webJail // {
+          maxretry = 3;
+        };
+      };
+    };
+  };
+  # caddy creates the log that fail2ban reads
+  systemd.services.fail2ban.after = [ "caddy.service" ];
 
   # --- web ---
   services.caddy = {
