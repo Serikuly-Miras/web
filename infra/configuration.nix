@@ -16,7 +16,7 @@ let
   source = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
-      ../app.py
+      ../app
       ../content
       ../static
       ../templates
@@ -92,7 +92,7 @@ in
     after = [ "network.target" ];
     environment.GALLERY = gallery;
     serviceConfig = {
-      ExecStart = "${python}/bin/python -m uvicorn --app-dir ${source} --port ${port} app:app";
+      ExecStart = "${python}/bin/python -m uvicorn --app-dir ${source} --port ${port} app.main:app";
       DynamicUser = true;
       Restart = "always";
     };

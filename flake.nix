@@ -37,7 +37,7 @@
             echo "==> lint + render every page (on this machine)"
             ruff check "$root"
             ruff format --check "$root"
-            uv run --locked --directory "$root" python -c "import app"
+            uv run --locked --directory "$root" python -c "import app.main"
 
             echo "==> photos -> $host:/var/www/s-miras/gallery"
             rsync -rlp --checksum --delete --exclude=.DS_Store --info=stats1 \
